@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login .box { width: min(440px, 100%); }
+    .top { border-bottom: 1px solid var(--line2); background: var(--panel); }
+    .top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    .top h1 { font-size: clamp(30px, 4vw, 44px); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line2); margin-top: 20px; }
+    .stats div { padding: 12px 16px; }
+    .stats div + div { border-left: 1px solid var(--line2); }
+    .stats b { display: block; font-family: "VT323"; font-size: 44px; font-weight: 400; color: var(--g); line-height: 1; }
+    .stats b.a { color: var(--amber); }
+    .stats small { color: var(--dim); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+    nav.tabs { display: flex; border-bottom: 1px solid var(--line2); margin-top: 20px; overflow-x: auto; }
+    nav.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 16px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+    nav.tabs button b { color: var(--amber); font-weight: 600; }
+    nav.tabs button.on { color: var(--g); border-bottom-color: var(--g); background: var(--panel); }
+    .pane { display: none; padding: 20px 0 40px; }
+    .pane.on { display: block; }
+    .filter { display: grid; grid-template-columns: 200px 200px 1fr auto; gap: 10px; margin-bottom: 14px; }
+    .trow { display: grid; grid-template-columns: 1.4fr 70px 1.2fr 130px 110px 70px 230px; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .trow.h { color: var(--dim); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; background: var(--panel2); border-bottom: 1px solid var(--line2); }
+    .trow .nm b { display: block; color: var(--g); font-size: 14px; }
+    .trow .nm small { color: var(--dim); }
+    .trow .act { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .seed { width: 60px; min-height: 34px; padding: 4px 6px; text-align: center; }
+    .list { border: 1px solid var(--line2); background: var(--panel); }
+    @media (max-width: 1000px) {
+      .trow { grid-template-columns: 1fr auto; row-gap: 6px; }
+      .trow.h { display: none; }
+      .trow .kt, .trow .kp, .trow .wa { grid-column: 1; font-size: 12px; }
+      .trow .st { grid-column: 2; grid-row: 1; }
+      .trow .sd { grid-column: 2; grid-row: 2; }
+      .trow .act { grid-column: 1 / -1; justify-content: flex-start; }
+      .filter { grid-template-columns: 1fr 1fr; }
+      .filter .input:nth-child(3) { grid-column: 1 / -1; }
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip { border: 1px solid var(--line2); background: transparent; padding: 8px 12px; color: var(--txt); font-size: 13px; font-weight: 600; }
+    .chip.on { background: var(--g); color: var(--onG); border-color: var(--g); }
+    .baganbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line2); background: var(--panel); padding: 12px 14px; margin-bottom: 16px; }
+    .kats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .kats .box-b { display: grid; gap: 10px; }
+    .kats h3 { font-size: 32px; }
+    .kv { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+    .vsdlg { display: grid; grid-template-columns: 1fr 90px; gap: 10px; align-items: center; }
+    .vsdlg b { color: var(--g); }
+    .vsdlg .input { text-align: center; font-family: "VT323"; font-size: 30px; }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats div:nth-child(3) { border-left: 0; }
+      .stats div:nth-child(n+3) { border-top: 1px solid var(--line2); }
+    }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form class="box" id="fLogin">
+      <div class="box-h"><span>panel panitia</span><span>tty1</span></div>
+      <div class="box-b" style="display:grid;gap:14px">
+        <div class="prompt"><b>login</b>: panitia<br><b>password</b>:<span class="cursor"></span></div>
+        <input class="input" type="password" name="password" placeholder="password admin" required autocomplete="current-password">
+        <button class="btn" id="btnLogin">&gt; masuk</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <div class="top"><div class="wrap">
+      <div><div class="prompt"><b>root@panitia</b>:~# ./kelola</div><h1 id="judul"></h1></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line sm" href="<?= urlApp ?>" target="_blank">halaman publik</a><button class="btn line sm" id="btnSegar">segarkan</button><button class="btn danger sm" id="btnKeluar">keluar</button></div>
+    </div></div>
+    <div class="wrap">
+      <div class="stats" id="stats"></div>
+      <nav class="tabs" id="tabs">
+        <button data-t="tim" class="on"><b>[1]</b> Pendaftar</button>
+        <button data-t="bagan"><b>[2]</b> Bagan &amp; Skor</button>
+        <button data-t="kat"><b>[3]</b> Kategori</button>
+      </nav>
+
+      <section class="pane on" id="p-tim">
+        <div class="filter">
+          <select class="input" id="fKat"></select>
+          <select class="input" id="fStatus"><option value="">semua status</option><option>Menunggu</option><option>Terverifikasi</option><option>Ditolak</option></select>
+          <input class="input" id="fCari" placeholder="cari nama tim / kapten / asal">
+          <button class="btn line" id="btnCsv" type="button">csv</button>
+        </div>
+        <div class="list" id="listTim"></div>
+      </section>
+
+      <section class="pane" id="p-bagan">
+        <div class="chips" id="chips"></div>
+        <div class="baganbar" id="baganbar"></div>
+        <div id="bagan"></div>
+      </section>
+
+      <section class="pane" id="p-kat">
+        <div class="kats" id="kats"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="dSkor">
+    <div class="dhead"><span id="dJudul">input skor</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup"></button></div>
+    <form class="dbody" id="fSkor">
+      <input type="hidden" name="id">
+      <div class="vsdlg"><b id="nA"></b><input class="input" name="a" inputmode="numeric"></div>
+      <div class="vsdlg"><b id="nB"></b><input class="input" name="b" inputmode="numeric"></div>
+      <div class="muted" style="font-size:12px">Kosongkan skor jika hanya ingin mengatur jadwal. Tidak boleh seri: masukkan hasil akhir termasuk adu penalti.</div>
+      <div class="grid2">
+        <label class="field"><span>Tanggal</span><input class="input" type="date" name="tgl"></label>
+        <label class="field"><span>Jam</span><input class="input" type="time" name="jam" step="300"></label>
+      </div>
+      <label class="field"><span>Lokasi / lapangan</span><input class="input" name="lokasi" maxlength="60"></label>
+      <button class="btn" id="btnSkor">&gt; simpan</button>
+    </form>
+  </dialog>
+  <dialog id="dTolak">
+    <div class="dhead"><span>catatan untuk tim</span><button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup"></button></div>
+    <form class="dbody" id="fTolak">
+      <input type="hidden" name="id"><input type="hidden" name="status">
+      <label class="field"><span>Catatan (tampil saat tim cek status)</span><textarea class="input" name="catatan" maxlength="160"></textarea></label>
+      <button class="btn danger">&gt; simpan</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, A = null, KAT = '', B = null;
+    try { TOKEN = sessionStorage.getItem('tok_turnamen'); } catch (e) {}
+    $$('dialog .dhead button').forEach(function (b) { b.innerHTML = IK.x; });
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_turnamen', t); } catch (x) {} return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_turnamen'); } catch (x) {} location.reload(); };
+    $('#btnSegar').onclick = function () { muat(); };
+
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    function muat() {
+      return rpc('getAdmin', TOKEN).then(function (d) {
+        A = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        $('#judul').textContent = d.event;
+        $('#stats').innerHTML = '<div><b>' + d.angka.tim + '</b><small>tim aktif</small></div><div><b class="a">' + d.angka.menunggu + '</b><small>perlu verifikasi</small></div><div><b>' + rupiah(d.angka.pemasukan).replace('Rp', 'Rp ') + '</b><small>biaya terverifikasi</small></div><div><b class="a">' + d.angka.sisaMatch + '</b><small>laga siap main</small></div>';
+        var opsi = '<option value="">semua kategori</option>' + d.kategori.map(function (k) { return '<option value="' + esc(k.kode) + '">' + esc(k.nama) + '</option>'; }).join('');
+        var v = $('#fKat').value; $('#fKat').innerHTML = opsi; $('#fKat').value = v;
+        if (!KAT && d.kategori.length) KAT = d.kategori[0].kode;
+        listTim(); kartuKat(); chips(); return muatBagan();
+      }).catch(gagal);
+    }
+
+    function listTim() {
+      var k = $('#fKat').value, s = $('#fStatus').value, q = $('#fCari').value.toLowerCase();
+      var rows = A.tim.filter(function (t) { return (!k || t.kat === k) && (!s || t.status === s) && (!q || (t.nama + ' ' + t.kapten + ' ' + t.asal).toLowerCase().indexOf(q) >= 0); });
+      var kunci = {}; A.kategori.forEach(function (x) { kunci[x.kode] = x.adaBagan; });
+      $('#listTim').innerHTML = '<div class="trow h"><span>tim</span><span>kat</span><span>kapten</span><span>whatsapp</span><span>status</span><span>seed</span><span></span></div>' + (rows.length ? rows.map(function (t) {
+        var terkunci = kunci[t.kat];
+        var wa = 'https://wa.me/' + t.wa + '?text=' + encodeURIComponent('Halo ' + t.kapten + ', pendaftaran tim ' + t.nama + ' (' + t.id + ') sudah kami terima. ');
+        return '<div class="trow"><span class="nm"><b>' + esc(t.nama) + '</b><small>' + esc(t.id) + ' &middot; ' + esc(t.asal) + '</small></span><span class="kt">' + esc(t.kat) + '</span><span class="kp">' + esc(t.kapten) + '</span>' +
+          '<span class="wa"><a href="' + wa + '" target="_blank">' + esc(t.wa) + '</a></span><span class="st"><span class="tag ' + esc(t.status) + '">' + esc(t.status) + '</span></span>' +
+          '<span class="sd"><input class="input seed" data-seed="' + esc(t.id) + '" value="' + (t.seed || '') + '" placeholder="-" ' + (terkunci ? 'disabled' : '') + '></span>' +
+          '<span class="act">' + (terkunci ? '<span class="muted" style="font-size:12px">bagan terkunci</span>' :
+            (t.status !== 'Terverifikasi' ? '<button class="btn sm" data-st="Terverifikasi" data-id="' + esc(t.id) + '">' + IK.check + 'verifikasi</button>' : '') +
+            (t.status !== 'Ditolak' ? '<button class="btn danger sm" data-st="Ditolak" data-id="' + esc(t.id) + '">tolak</button>' : '<button class="btn line sm" data-st="Menunggu" data-id="' + esc(t.id) + '">pulihkan</button>')) + '</span></div>';
+      }).join('') : '<div class="trow"><span class="muted">// tidak ada data</span></div>');
+    }
+    ['#fKat', '#fStatus'].forEach(function (s) { $(s).onchange = listTim; });
+    $('#fCari').oninput = listTim;
+    $('#listTim').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-st]'); if (!b) return;
+      if (b.dataset.st === 'Ditolak') { var f = $('#fTolak'); f.id.value = b.dataset.id; f.status.value = 'Ditolak'; f.catatan.value = ''; $('#dTolak').showModal(); return; }
+      b.disabled = true;
+      rpc('setStatusTim', TOKEN, b.dataset.id, b.dataset.st, '').then(function () { toast('Status diperbarui.'); muat(); }).catch(gagal);
+    });
+    $('#listTim').addEventListener('change', function (e) {
+      var i = e.target.closest('[data-seed]'); if (!i) return;
+      rpc('setSeed', TOKEN, i.dataset.seed, i.value).then(function (r) { toast(r.seed ? 'Seed ' + r.seed + ' disimpan.' : 'Seed dihapus.'); A.tim.forEach(function (t) { if (t.id === r.id) t.seed = r.seed; }); }).catch(gagal);
+    });
+    $('#fTolak').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target;
+      rpc('setStatusTim', TOKEN, f.id.value, f.status.value, f.catatan.value).then(function () { $('#dTolak').close(); toast('Tim ditolak.'); muat(); }).catch(gagal);
+    });
+    $('#btnCsv').onclick = function () {
+      rpc('eksporTim', TOKEN, $('#fKat').value).then(function (csv) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'peserta-' + ($('#fKat').value || 'semua') + '.csv'; a.click();
+      }).catch(gagal);
+    };
+
+    function chips() {
+      $('#chips').innerHTML = A.kategori.map(function (k) { return '<button class="chip' + (k.kode === KAT ? ' on' : '') + '" data-k="' + esc(k.kode) + '">' + esc(k.nama) + '</button>'; }).join('');
+    }
+    $('#chips').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (!c) return; KAT = c.dataset.k; chips(); muatBagan(); });
+
+    function muatBagan() {
+      if (!KAT) return Promise.resolve();
+      return rpc('getBaganAdmin', TOKEN, KAT).then(function (b) {
+        B = b; var k = A.kategori.filter(function (x) { return x.kode === KAT; })[0];
+        $('#baganbar').innerHTML = '<span><b class="vt" style="font-size:26px;color:var(--g)">' + esc(b.nama) + '</b> &nbsp;<span class="tag ' + esc(b.status) + '">' + esc(b.status) + '</span> &nbsp;<span class="muted">' + k.verif + ' tim terverifikasi &middot; ' + k.main + '/' + k.total + ' laga</span></span>' +
+          '<span style="display:flex;gap:8px;flex-wrap:wrap">' + (b.babak.length ? '<button class="btn danger sm" id="btnReset"' + (k.main ? ' disabled title="sudah ada hasil"' : '') + '>reset bagan</button>' : '<button class="btn sm" id="btnUndi">' + IK.swords + 'undi &amp; buat bagan</button>') + '</span>';
+        $('#bagan').innerHTML = b.babak.length ? renderBagan(b.babak, true) + '<div class="muted" style="font-size:12px;margin-top:10px">klik pertandingan untuk mengisi skor, jadwal, dan lokasi</div>' : '<div class="box"><div class="box-b muted">// bagan belum dibuat. Verifikasi tim, isi seed unggulan bila perlu (1 = unggulan teratas), lalu tekan undi. Tim tanpa seed diacak; slot kosong menjadi BYE.</div></div>';
+        if ($('#btnUndi')) $('#btnUndi').onclick = function () {
+          if (!confirm('Undi bagan ' + b.nama + ' sekarang? Pendaftaran kategori ini akan ditutup.')) return;
+          rpc('buatBagan', TOKEN, KAT).then(function (r) { toast('Bagan dibuat: ' + r.tim + ' tim, ' + r.babak + ' babak, ' + r.bye + ' BYE.'); muat(); }).catch(gagal);
+        };
+        if ($('#btnReset')) $('#btnReset').onclick = function () {
+          if (!confirm('Hapus bagan ' + b.nama + '? Jadwal yang sudah diisi ikut terhapus.')) return;
+          rpc('resetBagan', TOKEN, KAT).then(function () { toast('Bagan direset.'); muat(); }).catch(gagal);
+        };
+      }).catch(gagal);
+    }
+    $('#bagan').addEventListener('click', function (e) {
+      var m = e.target.closest('.m.klik'); if (!m) return;
+      var x = null; B.babak.forEach(function (r) { r.match.forEach(function (y) { if (y.id === m.dataset.id) { x = y; x.babakNama = r.nama; } }); });
+      var f = $('#fSkor');
+      f.id.value = x.id; $('#dJudul').textContent = x.babakNama + ' #' + x.no; $('#nA').textContent = x.a; $('#nB').textContent = x.b;
+      f.a.value = x.skorA == null ? '' : x.skorA; f.b.value = x.skorB == null ? '' : x.skorB;
+      f.tgl.value = x.jadwal ? x.jadwal.slice(0, 10) : ''; f.jam.value = x.jadwal ? x.jadwal.slice(11) : ''; f.lokasi.value = x.lokasi || x.lokasiDefault || '';
+      $('#dSkor').showModal();
+    });
+    $('#fSkor').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnSkor');
+      var jd = f.tgl.value ? f.tgl.value + ' ' + (f.jam.value || '08:00') : '';
+      b.disabled = true;
+      rpc('setSkor', TOKEN, f.id.value, f.a.value, f.b.value, jd, f.lokasi.value).then(function (r) {
+        $('#dSkor').close(); toast(r.final ? 'Final selesai. Juara sudah tampil di halaman publik.' : r.status === 'Selesai' ? 'Skor disimpan, pemenang maju ke babak berikutnya.' : 'Jadwal disimpan.'); muat();
+      }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+
+    function kartuKat() {
+      $('#kats').innerHTML = A.kategori.map(function (k) {
+        var bisaUbah = k.status === 'Buka' || k.status === 'Tutup';
+        return '<div class="box"><div class="box-h"><span>kode <b>' + esc(k.kode) + '</b></span><span class="tag ' + esc(k.status) + '">' + esc(k.status) + '</span></div><div class="box-b">' +
+          '<h3>' + esc(k.nama) + '</h3>' +
+          '<div class="kv"><span class="muted">slot</span><b>' + (k.verif + k.menunggu) + ' / ' + k.slot + '</b></div>' +
+          '<div class="kv"><span class="muted">terverifikasi / menunggu</span><b>' + k.verif + ' / ' + k.menunggu + '</b></div>' +
+          '<div class="kv"><span class="muted">biaya</span><b>' + rupiah(k.biaya) + '</b></div>' +
+          '<div class="kv"><span class="muted">laga dimainkan</span><b>' + k.main + ' / ' + k.total + '</b></div>' +
+          (bisaUbah ? '<button class="btn ' + (k.status === 'Buka' ? 'warn' : '') + ' sm" data-buka="' + (k.status === 'Buka' ? '0' : '1') + '" data-k="' + esc(k.kode) + '">' + (k.status === 'Buka' ? 'tutup pendaftaran' : 'buka pendaftaran') + '</button>' : '<span class="muted" style="font-size:12px">turnamen sudah berjalan</span>') +
+          '</div></div>';
+      }).join('') + '<div class="box"><div class="box-b muted" style="font-size:13px">// tambah atau ubah kategori langsung di sheet <b style="color:var(--g)">Kategori</b>: Kode, Nama, Slot Maksimal, Biaya, Keterangan, Status (Buka / Tutup).</div></div>';
+    }
+    $('#kats').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-buka]'); if (!b) return;
+      rpc('bukaTutup', TOKEN, b.dataset.k, b.dataset.buka === '1').then(function (r) { toast('Pendaftaran ' + r.status.toLowerCase() + '.'); muat(); }).catch(gagal);
+    });
+
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+    });
+
+    if (TOKEN) muat();
+  </script>
+</body>
+</html>

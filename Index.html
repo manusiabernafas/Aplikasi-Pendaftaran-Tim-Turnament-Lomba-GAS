@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .bar { border-bottom: 1px solid var(--line2); background: var(--panel); }
+    .bar .wrap { display: flex; align-items: center; gap: 12px; height: 38px; font-size: 12px; color: var(--dim); }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border: 1px solid var(--line2); display: block; }
+    .dots i:first-child { background: var(--g); border-color: var(--g); }
+    .bar .sp { flex: 1; }
+    @media (max-width: 560px) { #host { display: none; } }
+    .hero { padding: 28px 0 22px; border-bottom: 1px dashed var(--line2); }
+    .hero h1 { font-size: clamp(52px, 9vw, 112px); margin: 10px 0 6px; overflow-wrap: anywhere; }
+    .hero .info { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--txt); font-size: 14px; }
+    .hero .info span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero .info .ico { width: 15px; height: 15px; color: var(--g); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line2); margin-top: 22px; }
+    .stats div { padding: 10px 14px; }
+    .stats div + div { border-left: 1px solid var(--line2); }
+    .stats b { display: block; font-family: "VT323"; font-size: 42px; font-weight: 400; color: var(--g); line-height: 1; }
+    .stats small { color: var(--dim); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+    nav.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line2); margin-top: 22px; overflow-x: auto; }
+    nav.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 16px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; font-size: 14px; }
+    nav.tabs button b { color: var(--amber); font-weight: 600; }
+    nav.tabs button.on { color: var(--g); border-bottom-color: var(--g); background: var(--panel); }
+    .pane { display: none; padding: 22px 0 40px; }
+    .pane.on { display: block; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .chip { border: 1px solid var(--line2); background: transparent; padding: 8px 12px; color: var(--txt); font-size: 13px; font-weight: 600; }
+    .chip.on { background: var(--g); color: var(--onG); border-color: var(--g); }
+    .chip small { color: inherit; opacity: .7; margin-left: 6px; }
+    .juara { display: grid; grid-template-columns: auto 1fr 1fr 1fr; border: 1px solid var(--amber); margin-bottom: 18px; }
+    .juara > div { padding: 12px 16px; }
+    .juara > div + div { border-left: 1px solid var(--line2); }
+    .juara .ic { display: flex; align-items: center; color: var(--amber); }
+    .juara .ic .ico { width: 34px; height: 34px; stroke-width: 1.6; }
+    .juara small { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+    .juara b { display: block; font-family: "VT323"; font-weight: 400; font-size: 28px; color: var(--g); line-height: 1.05; }
+    .juara .satu b { color: var(--amber); }
+    .kosong-box { border: 1px dashed var(--line2); padding: 24px; color: var(--dim); }
+    .peserta { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0; margin-top: 14px; border-top: 1px solid var(--line); }
+    .peserta div { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .peserta div::before { content: '+ '; color: var(--g); }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--dim); margin-top: 12px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line2); margin-right: 6px; vertical-align: -1px; }
+
+    .hari { margin-bottom: 22px; }
+    .hari h3 { font-size: 28px; color: var(--amber); padding-bottom: 6px; border-bottom: 1px dashed var(--line2); }
+    .jrow { display: grid; grid-template-columns: 70px 130px 1fr 150px 110px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .jrow .jam { font-family: "VT323"; font-size: 26px; color: var(--g); }
+    .jrow .vs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .jrow .vs .s { font-family: "VT323"; font-size: 26px; color: var(--amber); padding: 0 4px; }
+    .jrow .vs .w { color: var(--g); font-weight: 700; }
+    .jrow .lok { color: var(--dim); font-size: 12px; }
+    @media (max-width: 760px) {
+      .jrow { grid-template-columns: 62px 1fr auto; row-gap: 2px; }
+      .jrow .bk { grid-column: 2; grid-row: 1; font-size: 12px; }
+      .jrow .vs { grid-column: 1 / -1; }
+      .jrow .lok { grid-column: 1 / 3; }
+      .jrow .st { grid-column: 3; grid-row: 1; justify-self: end; }
+    }
+
+    .kats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .kat .box-b { display: grid; gap: 10px; }
+    .kat h3 { font-size: 32px; }
+    .kat .ascii { font-size: 13px; color: var(--g); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; }
+    .kat .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .formwrap { max-width: 720px; margin-top: 22px; }
+    .ok-box { border: 1px solid var(--g); padding: 20px; display: grid; gap: 12px; }
+    .ok-box .kode { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line2); }
+    .ok-box .kode div { padding: 10px 14px; }
+    .ok-box .kode div + div { border-left: 1px solid var(--line2); }
+    .ok-box .kode b { display: block; font-family: "VT323"; font-size: 42px; font-weight: 400; color: var(--g); line-height: 1; letter-spacing: .06em; }
+    .hp { position: absolute; left: -9999px; }
+    .cek { max-width: 720px; }
+    .mlist div { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    footer { border-top: 1px solid var(--line2); padding: 18px 0 30px; font-size: 12px; color: var(--dim); }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats div:nth-child(3) { border-left: 0; }
+      .stats div:nth-child(n+3) { border-top: 1px solid var(--line2); }
+      .juara { grid-template-columns: 1fr 1fr; }
+      .juara .ic { display: none; }
+      .juara > div:nth-child(2) { border-left: 0; grid-column: 1 / -1; border-bottom: 1px solid var(--line2); }
+      .juara > div:nth-child(3) { border-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar"><div class="wrap"><div class="dots"><i></i><i></i><i></i></div><span id="host">turnamen.sh</span><span class="sp"></span><span id="jam" class="vt" style="font-size:20px;color:var(--g)"></span></div></div>
+  <div class="wrap">
+    <div class="hero">
+      <div class="prompt"><b>panitia@turnamen</b>:~$ ./bagan --live<span class="cursor"></span></div>
+      <h1 id="judul">MEMUAT...</h1>
+      <div class="info" id="info"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-t="bagan" class="on"><b>[1]</b> Bagan</button>
+      <button data-t="jadwal"><b>[2]</b> Jadwal &amp; Hasil</button>
+      <button data-t="daftar"><b>[3]</b> Daftar Tim</button>
+      <button data-t="cek"><b>[4]</b> Cek Status</button>
+    </nav>
+
+    <section class="pane on" id="p-bagan">
+      <div class="chips" id="chipsBagan"></div>
+      <div id="bagan"></div>
+    </section>
+
+    <section class="pane" id="p-jadwal">
+      <div class="chips" id="chipsJadwal"></div>
+      <div id="jadwal"></div>
+    </section>
+
+    <section class="pane" id="p-daftar">
+      <div class="kats" id="kats"></div>
+      <div class="formwrap" id="formwrap" hidden>
+        <div class="box">
+          <div class="box-h"><span>form pendaftaran :: <b id="fKat"></b></span><button class="btn line sm" id="btnTutupForm" type="button">batal</button></div>
+          <form class="box-b" id="fDaftar" style="display:grid;gap:14px" autocomplete="off">
+            <input type="hidden" name="kategori">
+            <label class="hp">Situs <input name="situs" tabindex="-1"></label>
+            <label class="field"><span>Nama tim</span><input class="input" name="nama" maxlength="40" required placeholder="misal: Garuda Muda FC"></label>
+            <div class="grid2">
+              <label class="field"><span>Kapten / penanggung jawab</span><input class="input" name="kapten" maxlength="60" required></label>
+              <label class="field"><span>No WhatsApp</span><input class="input" name="wa" inputmode="tel" required placeholder="08xx"></label>
+            </div>
+            <label class="field"><span>Asal (sekolah / desa / komunitas)</span><input class="input" name="asal" maxlength="60" required></label>
+            <label class="field"><span>Nama anggota (satu per baris)</span><textarea class="input" name="anggota" id="inAnggota" placeholder="Raka&#10;Bima&#10;Fikri"></textarea></label>
+            <div class="muted" style="font-size:12px">Nomor WA hanya dilihat panitia dan tidak tampil di halaman publik.</div>
+            <button class="btn" id="btnDaftar">&gt; kirim pendaftaran</button>
+          </form>
+        </div>
+      </div>
+      <div class="formwrap" id="hasilDaftar"></div>
+    </section>
+
+    <section class="pane" id="p-cek">
+      <div class="cek">
+        <div class="box">
+          <div class="box-h"><span>cek status tim</span></div>
+          <form class="box-b" id="fCek" style="display:grid;gap:14px">
+            <div class="grid2">
+              <label class="field"><span>Kode tim</span><input class="input" name="id" placeholder="TM-XXXXX" required style="text-transform:uppercase"></label>
+              <label class="field"><span>Kode akses</span><input class="input" name="kunci" placeholder="6 karakter" required style="text-transform:uppercase"></label>
+            </div>
+            <button class="btn" id="btnCek">&gt; cek</button>
+          </form>
+        </div>
+        <div id="hasilCek" style="margin-top:18px"></div>
+      </div>
+    </section>
+  </div>
+  <footer><div class="wrap" id="foot"></div></footer>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var P = null, KAT = null, B = null, URL_APP = '<?= urlApp ?>';
+    var tab = 'bagan';
+
+    function jamJalan() { var d = new Date(); $('#jam').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+    setInterval(jamJalan, 1000); jamJalan();
+
+    function muat() {
+      return rpc('getPublik').then(function (d) {
+        P = d;
+        document.title = d.event;
+        $('#judul').textContent = d.event;
+        $('#host').textContent = d.penyelenggara.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.turnamen';
+        $('#info').innerHTML = (d.penyelenggara ? '<span>' + IK.users + esc(d.penyelenggara) + '</span>' : '') + (d.lokasi ? '<span>' + IK.pin + esc(d.lokasi) + '</span>' : '') + (d.tanggal ? '<span>' + IK.cal + esc(tglPanjang(d.tanggal)) + '</span>' : '');
+        var tim = d.kategori.reduce(function (a, k) { return a + k.terisi; }, 0), main = d.kategori.reduce(function (a, k) { return a + k.dimainkan; }, 0), tot = d.kategori.reduce(function (a, k) { return a + k.total; }, 0);
+        $('#stats').innerHTML = '<div><b>' + d.kategori.length + '</b><small>kategori</small></div><div><b>' + tim + '</b><small>tim terdaftar</small></div><div><b>' + main + '/' + tot + '</b><small>laga dimainkan</small></div><div><b>' + d.kategori.filter(function (k) { return k.status === 'Buka'; }).length + '</b><small>pendaftaran buka</small></div>';
+        $('#foot').innerHTML = esc(d.event) + ' &middot; ' + esc(d.penyelenggara) + (d.waAdmin ? ' &middot; <a href="https://wa.me/' + esc(d.waAdmin) + '" target="_blank">hubungi panitia</a>' : '');
+        if (!KAT) { var ada = d.kategori.filter(function (k) { return k.adaBagan; })[0] || d.kategori[0]; KAT = ada ? ada.kode : null; }
+        chips(); kartuKategori();
+        return muatBagan();
+      }).catch(function (e) { toast(e.message, true); });
+    }
+
+    function chips() {
+      var h = P.kategori.map(function (k) { return '<button class="chip' + (k.kode === KAT ? ' on' : '') + '" data-k="' + esc(k.kode) + '">' + esc(k.nama) + '<small>' + esc(k.status) + '</small></button>'; }).join('');
+      $('#chipsBagan').innerHTML = h; $('#chipsJadwal').innerHTML = h;
+    }
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      KAT = c.dataset.k; chips(); $('#bagan').innerHTML = '<div class="muted">memuat bagan...</div>'; muatBagan();
+    });
+
+    function muatBagan() {
+      if (!KAT) { $('#bagan').innerHTML = '<div class="kosong-box">Belum ada kategori.</div>'; return Promise.resolve(); }
+      return rpc('getBagan', KAT).then(function (b) { B = b; gambarBagan(); gambarJadwal(); }).catch(function (e) { toast(e.message, true); });
+    }
+
+    function gambarBagan() {
+      var h = '';
+      if (B.juara) {
+        h += '<div class="juara"><div class="ic">' + IK.trophy + '</div><div class="satu"><small>juara 1</small><b>' + esc(B.juara.satu) + '</b></div><div><small>juara 2</small><b>' + esc(B.juara.dua) + '</b></div><div><small>semifinalis</small><b>' + esc(B.juara.tiga.join(' / ') || '-') + '</b></div></div>';
+      }
+      if (!B.babak.length) {
+        h += '<div class="kosong-box">// bagan ' + esc(B.nama) + ' belum diundi. ' + (B.status === 'Buka' ? 'Pendaftaran masih dibuka.' : '') + '<div class="peserta">' + (B.peserta.length ? B.peserta.map(function (p) { return '<div>' + esc(p.nama) + ' <span class="muted">' + esc(p.asal) + '</span></div>'; }).join('') : '<div>belum ada tim terverifikasi</div>') + '</div></div>';
+      } else {
+        h += renderBagan(B.babak, false);
+        h += '<div class="legend"><span><i style="background:var(--g);border-color:var(--g)"></i>menang</span><span><i style="border-color:var(--amber)"></i>siap main</span><span><i></i>menunggu lawan / BYE</span><span>diperbarui otomatis tiap 30 detik</span></div>';
+      }
+      $('#bagan').innerHTML = h;
+    }
+
+    function gambarJadwal() {
+      var js = B.jadwal;
+      if (!js.length) { $('#jadwal').innerHTML = '<div class="kosong-box">// belum ada jadwal untuk ' + esc(B.nama) + '.</div>'; return; }
+      var grup = {}, urut = [];
+      js.forEach(function (m) { var t = m.jadwal ? m.jadwal.slice(0, 10) : 'TBA'; if (!grup[t]) { grup[t] = []; urut.push(t); } grup[t].push(m); });
+      $('#jadwal').innerHTML = urut.map(function (t) {
+        return '<div class="hari"><h3>' + (t === 'TBA' ? 'Jadwal menyusul' : esc(tglPanjang(t)) + (t === P.hariIni ? ' &lt;hari ini&gt;' : '')) + '</h3>' + grup[t].map(function (m) {
+          var sel = m.status === 'Selesai';
+          var a = '<span class="' + (m.menang === 'A' ? 'w' : '') + '">' + esc(m.a || 'menunggu') + '</span>', b = '<span class="' + (m.menang === 'B' ? 'w' : '') + '">' + esc(m.b || 'menunggu') + '</span>';
+          return '<div class="jrow"><span class="jam">' + esc(m.jadwal ? m.jadwal.slice(11) : '--:--') + '</span><span class="bk muted">' + esc(m.babakNama) + '</span>' +
+            '<span class="vs">' + a + '<span class="s">' + (sel ? esc(m.skorA) + ' : ' + esc(m.skorB) : 'vs') + '</span>' + b + '</span>' +
+            '<span class="lok">' + esc(m.lokasi || '') + '</span><span class="st"><span class="tag ' + esc(m.status) + '">' + (sel ? 'selesai' : 'belum') + '</span></span></div>';
+        }).join('') + '</div>';
+      }).join('');
+    }
+
+    function ascii(n, max) { var w = 20, f = Math.round(Math.min(1, n / max) * w); return '[' + new Array(f + 1).join('#') + new Array(w - f + 1).join('.') + '] ' + n + '/' + max; }
+    function kartuKategori() {
+      $('#kats').innerHTML = P.kategori.map(function (k) {
+        var penuh = k.terisi >= k.slot, bisa = k.status === 'Buka' && !penuh;
+        return '<div class="box kat"><div class="box-h"><span>kode <b>' + esc(k.kode) + '</b></span><span class="tag ' + esc(k.status) + '">' + (k.status === 'Buka' && penuh ? 'penuh' : esc(k.status)) + '</span></div><div class="box-b">' +
+          '<h3>' + esc(k.nama) + '</h3><div class="muted" style="font-size:13px">' + esc(k.ket) + '</div>' +
+          '<div class="ascii">' + ascii(k.terisi, k.slot) + '</div>' +
+          '<div class="row"><span class="muted">biaya</span><b>' + (k.biaya ? rupiah(k.biaya) : 'gratis') + '</b></div>' +
+          (bisa ? '<button class="btn" data-daftar="' + esc(k.kode) + '">&gt; daftar di kategori ini</button>' : '<button class="btn line" disabled>' + (penuh ? 'slot penuh' : 'pendaftaran ditutup') + '</button>') + '</div></div>';
+      }).join('');
+    }
+    $('#kats').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-daftar]'); if (!b) return;
+      var k = P.kategori.filter(function (x) { return x.kode === b.dataset.daftar; })[0];
+      $('#fDaftar').kategori.value = k.kode; $('#fKat').textContent = k.nama + ' / ' + (k.biaya ? rupiah(k.biaya) : 'gratis');
+      $('#inAnggota').placeholder = 'maksimal ' + P.maksAnggota + ' nama, satu per baris';
+      $('#hasilDaftar').innerHTML = ''; $('#formwrap').hidden = false; $('#formwrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#btnTutupForm').onclick = function () { $('#formwrap').hidden = true; };
+
+    $('#fDaftar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, b = $('#btnDaftar'), data = {};
+      ['kategori', 'situs', 'nama', 'kapten', 'wa', 'asal', 'anggota'].forEach(function (n) { data[n] = f[n].value; });
+      b.disabled = true; b.textContent = '> mengirim...';
+      rpc('daftar', data).then(function (r) {
+        f.reset(); $('#formwrap').hidden = true;
+        try { localStorage.setItem('tim_terakhir', JSON.stringify({ id: r.id, kunci: r.kunci })); } catch (x) {}
+        var pesan = 'Halo panitia, saya mendaftarkan tim ' + r.nama + ' (' + r.kategori + ') dengan kode ' + r.id + '. Berikut bukti transfer biaya pendaftaran.';
+        $('#hasilDaftar').innerHTML = '<div class="ok-box"><div class="prompt"><b>status</b>: pendaftaran diterima, menunggu verifikasi panitia</div>' +
+          '<h2 style="font-size:40px">' + esc(r.nama) + '</h2>' +
+          '<div class="kode"><div><span class="muted">kode tim</span><b>' + esc(r.id) + '</b></div><div><span class="muted">kode akses</span><b>' + esc(r.kunci) + '</b></div></div>' +
+          '<div class="amber">Simpan kedua kode ini. Kode akses tidak bisa dilihat lagi.</div>' +
+          (r.biaya ? '<div>Transfer <b>' + rupiah(r.biaya) + '</b> ke <b>' + esc(r.rekening) + '</b>, lalu kirim bukti ke panitia.</div>' : '') +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (r.waAdmin ? '<a class="btn" target="_blank" href="https://wa.me/' + esc(r.waAdmin) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'kirim bukti via WA</a>' : '') +
+          '<button class="btn line" type="button" id="btnSalin">' + IK.copy + 'salin kode</button></div></div>';
+        $('#btnSalin').onclick = function () { navigator.clipboard && navigator.clipboard.writeText('Kode tim: ' + r.id + '\nKode akses: ' + r.kunci).then(function () { toast('Kode disalin.'); }); };
+        muat();
+      }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; b.textContent = '> kirim pendaftaran'; });
+    });
+
+    $('#fCek').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, b = $('#btnCek'); b.disabled = true;
+      rpc('cekTim', f.id.value, f.kunci.value).then(function (t) {
+        $('#hasilCek').innerHTML = '<div class="box"><div class="box-h"><span>' + esc(t.id) + ' :: ' + esc(t.kategori) + '</span><span class="tag ' + esc(t.status) + '">' + esc(t.status) + '</span></div><div class="box-b" style="display:grid;gap:10px">' +
+          '<h2 style="font-size:40px">' + esc(t.nama) + '</h2><div class="muted">kapten ' + esc(t.kapten) + ' &middot; ' + esc(t.asal) + '</div>' +
+          (t.anggota ? '<div style="font-size:13px">anggota: ' + esc(t.anggota) + '</div>' : '') +
+          (t.catatan ? '<div class="amber">catatan panitia: ' + esc(t.catatan) + '</div>' : '') +
+          (t.status === 'Menunggu' && t.biaya ? '<div>Menunggu konfirmasi pembayaran ' + rupiah(t.biaya) + '.</div>' : '') +
+          '<div class="mlist">' + (t.pertandingan.length ? t.pertandingan.map(function (m) {
+            return '<div><span><b class="amber">' + esc(m.babak) + '</b> vs ' + esc(m.lawan) + '<br><span class="muted">' + esc(m.jadwal ? tglPendek(m.jadwal) : 'jadwal menyusul') + (m.lokasi ? ' &middot; ' + esc(m.lokasi) : '') + '</span></span>' +
+              '<span>' + (m.status === 'Selesai' ? '<span class="tag ' + (m.menang ? 'Selesai' : 'Ditolak') + '">' + (m.menang ? 'menang ' : 'kalah ') + esc(m.skor) + '</span>' : '<span class="tag Belum">belum</span>') + '</span></div>';
+          }).join('') : '<div class="muted">// belum ada pertandingan</div>') + '</div></div></div>';
+      }).catch(function (e) { $('#hasilCek').innerHTML = ''; toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    try { var tt = JSON.parse(localStorage.getItem('tim_terakhir') || 'null'); if (tt) { $('#fCek').id.value = tt.id; $('#fCek').kunci.value = tt.kunci; } } catch (x) {}
+
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      tab = b.dataset.t;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + tab); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      var b = $$('#tabs button')[+e.key - 1]; if (b) b.click();
+    });
+
+    muat();
+    setInterval(function () { if (!document.hidden && (tab === 'bagan' || tab === 'jadwal')) muatBagan(); }, 30000);
+  </script>
+</body>
+</html>
